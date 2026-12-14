@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bienvenue à l'université</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .carte {
+      background: white;
+      padding: 35px;
+      border-radius: 15px;
+      width: min(85%, 380px);
+      text-align: center;
+      box-shadow: 0 5px 20px #0001;
+    }
+
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    input { border: 1px solid #cbd5e1; }
+
+    button {
+      border: 0;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    #resultat { margin-top: 20px; }
+  </style>
+</head>
+
+<body>
+  <main class="carte">
+    <h1>Bienvenue !</h1>
+    <p>Découvrons le fonctionnement du Cloud.</p>
+
+    <form id="formulaire">
+      <input
+        id="nom"
+        type="text"
+        placeholder="Votre nom"
+        required
+      >
+      <button type="submit">Envoyer</button>
+    </form>
+
+    <p id="resultat"></p>
+  </main>
+
+  <script>
+    const formulaire = document.getElementById("formulaire");
+    const resultat = document.getElementById("resultat");
+
+    formulaire.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const nom = document.getElementById("nom").value.trim();
+
+      if (!nom) return;
+
+      // Aperçu local : simulation dans le navigateur
+      if (location.protocol === "file:") {
+        resultat.textContent =
+          "Aperçu local : bienvenue " + nom + " !";
+        return;
+      }
+
+      resultat.textContent = "Traitement en cours...";
+
+      try {
+        const reponse = await fetch(
+          "/.netlify/functions/bienvenue",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ nom: nom })
+          }
+        );
+
+        const donnees = await reponse.json();
+
+        if (!reponse.ok) {
+          throw new Error(donnees.message || "Erreur");
+        }
+
+        resultat.textContent = donnees.message;
+      } catch (erreur) {
+        resultat.textContent =
+          "Une erreur est survenue : " + erreur.message;
+      }
+    });
+  </script>
+</body>
+</html>
